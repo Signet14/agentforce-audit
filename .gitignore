@@ -4,3 +4,6 @@ tmp/
 *.tmp
 *.swp
 *.DS_Store
+__pycache__/
+*.pyc
+metadata-types.txt
