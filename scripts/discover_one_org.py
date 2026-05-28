@@ -47,6 +47,10 @@ def utc_stamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
+def log_step(message: str) -> None:
+    print(f"[salesforce-ai-inventory] {message}", flush=True)
+
+
 def run_command(
     args: list[str],
     *,
@@ -65,6 +69,10 @@ def run_command(
 def run_json(args: list[str], *, cwd: Path = ROOT) -> dict[str, Any]:
     completed = run_command(args + ["--json"], cwd=cwd)
     return json.loads(completed.stdout)
+
+
+def sf_target_args(target_org: str | None) -> list[str]:
+    return ["--target-org", target_org] if target_org else []
 
 
 def write_json(path: Path, payload: Any) -> None:
@@ -203,7 +211,7 @@ def metadata_type_map(metadata_result: dict[str, Any]) -> dict[str, dict[str, An
     return {item.get("xmlName"): item for item in objects if item.get("xmlName")}
 
 
-def retrieve_manifest(org: str, manifest: Path, output_dir: Path, api_version: str) -> dict[str, Any]:
+def retrieve_manifest(org: str | None, manifest: Path, output_dir: Path, api_version: str) -> dict[str, Any]:
     manifest_text = manifest.read_text(encoding="utf-8")
     temp_manifest = output_dir.parent / f"{manifest.parent.name}-{manifest.stem}-v{api_version}.xml"
     temp_manifest.parent.mkdir(parents=True, exist_ok=True)
@@ -216,8 +224,6 @@ def retrieve_manifest(org: str, manifest: Path, output_dir: Path, api_version: s
         "project",
         "retrieve",
         "start",
-        "--target-org",
-        org,
         "--manifest",
         str(temp_manifest),
         "--output-dir",
@@ -227,7 +233,7 @@ def retrieve_manifest(org: str, manifest: Path, output_dir: Path, api_version: s
         "--ignore-conflicts",
         "--wait",
         "10",
-    ]
+    ] + sf_target_args(org)
     try:
         result = run_json(args)
         retrieve_result = result.get("result", {})
@@ -382,9 +388,21 @@ def build_summary_markdown(summary: dict[str, Any]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run one-org Salesforce AI discovery.")
-    parser.add_argument("--target-org", default="agentforce", help="Salesforce org alias or username.")
+    parser.add_argument(
+        "target_org",
+        nargs="?",
+        default=None,
+        help="Salesforce org alias or username. If omitted, use your Salesforce CLI default org.",
+    )
+    parser.add_argument(
+        "--target-org",
+        dest="target_org_flag",
+        default=None,
+        help="Salesforce org alias or username. Overrides the positional value when both are provided.",
+    )
     parser.add_argument("--dataspace", default=None, help="Optional Data Cloud dataspace for query-sql calls.")
     args = parser.parse_args()
+    target_org = args.target_org_flag or args.target_org
 
     stamp = utc_stamp()
     run_dir = ARTIFACTS_DIR / stamp
@@ -395,32 +413,37 @@ def main() -> int:
 
     summary: dict[str, Any] = {
         "generatedAt": stamp,
-        "targetOrg": args.target_org,
+        "targetOrg": target_org or "(default org)",
         "metadataValidation": {},
         "retrieved": {},
         "runtimeEvidence": {},
     }
 
-    metadata_types = run_json(["sf", "org", "list", "metadata-types", "--target-org", args.target_org])
+    log_step("Describing available metadata types")
+    metadata_types = run_json(["sf", "org", "list", "metadata-types", *sf_target_args(target_org)])
     write_json(raw_dir / "metadata-types.json", metadata_types)
     type_lookup = metadata_type_map(metadata_types)
     summary["metadataValidation"]["supportedTypes"] = {
         name: name in type_lookup for name in sorted(TARGET_METADATA_TYPES)
     }
 
-    org_display = run_json(["sf", "org", "display", "--target-org", args.target_org])
+    log_step("Resolving org connection details")
+    org_display = run_json(["sf", "org", "display", *sf_target_args(target_org)])
     core_instance_url = org_display["result"]["instanceUrl"]
     core_access_token = org_display["result"]["accessToken"]
     core_api_version = org_display["result"]["apiVersion"]
+    summary["targetOrg"] = org_display["result"].get("alias") or org_display["result"].get("username") or summary["targetOrg"]
 
+    log_step(f"Retrieving AI assets metadata (API v{core_api_version})")
     assets_retrieve = retrieve_manifest(
-        args.target_org,
+        target_org,
         MANIFEST_DIR / "ai-assets" / "package.xml",
         retrieved_dir / "ai-assets",
         core_api_version,
     )
+    log_step("Retrieving AI settings metadata")
     settings_retrieve = retrieve_manifest(
-        args.target_org,
+        target_org,
         MANIFEST_DIR / "ai-settings" / "package.xml",
         retrieved_dir / "ai-settings",
         core_api_version,
@@ -428,6 +451,7 @@ def main() -> int:
     write_json(raw_dir / "retrieve-ai-assets.json", assets_retrieve)
     write_json(raw_dir / "retrieve-ai-settings.json", settings_retrieve)
 
+    log_step("Parsing retrieved metadata")
     parsed_templates = parse_prompt_templates(retrieved_dir / "ai-assets") if assets_retrieve["success"] else []
     parsed_activations = parse_prompt_activations(retrieved_dir / "ai-assets") if assets_retrieve["success"] else []
     parsed_tests = parse_ai_evaluations(retrieved_dir / "ai-assets") if assets_retrieve["success"] else []
@@ -457,6 +481,7 @@ def main() -> int:
         summary["metadataValidation"]["supportedTypes"]["AiEvaluationDefinition"] = True
 
     setup_audit_output = raw_dir / "setup-audit.json"
+    log_step("Querying setup audit trail")
     setup_audit = query_setup_audit(core_instance_url, core_access_token, core_api_version, setup_audit_output)
     setup_status = "success" if setup_audit["success"] else "failed"
     summary["runtimeEvidence"]["setupAudit"] = {"status": setup_status, "file": str(setup_audit_output.relative_to(ROOT))}
@@ -464,6 +489,7 @@ def main() -> int:
         summary["runtimeEvidence"]["setupAudit"]["error"] = setup_audit.get("error", "").strip()
 
     data_cloud_summary: dict[str, Any] = {"tokenExchangeStatus": "not_attempted", "queries": {}}
+    log_step("Exchanging Data Cloud token")
     try:
         dc_auth = exchange_data_cloud_token(core_instance_url, core_access_token, args.dataspace)
         data_cloud_summary["tokenExchangeStatus"] = "success"
@@ -472,6 +498,7 @@ def main() -> int:
         dc_access_token = dc_auth["access_token"]
         for sql_path in sorted((QUERY_DIR / "data-cloud").glob("*.sql")):
             query_name = sql_path.stem
+            log_step(f"Running Data Cloud query: {query_name}")
             try:
                 result = run_data_cloud_query(dc_instance_url, dc_access_token, sql_path.read_text(encoding="utf-8"), args.dataspace)
                 write_json(raw_dir / "data-cloud" / f"{query_name}.json", result)
@@ -494,6 +521,7 @@ def main() -> int:
     testing_summary: dict[str, Any] = {"status": "not_attempted"}
     if parsed_tests:
         first_test = parsed_tests[0]["name"]
+        log_step(f"Running Testing API probe for: {first_test}")
         try:
             testing_result = run_testing_api(core_instance_url, core_access_token, first_test)
             write_json(raw_dir / "testing-api.json", testing_result)
@@ -507,12 +535,15 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             testing_summary = {"status": f"error: {exc}", "testName": first_test}
     else:
+        log_step("Skipping Testing API probe because no tests were found")
         testing_summary = {"status": "no_tests_found"}
 
     summary["runtimeEvidence"]["testingApi"] = testing_summary
 
+    log_step("Writing summary report")
     write_json(reports_dir / "summary.json", summary)
     write_text(reports_dir / "summary.md", build_summary_markdown(summary))
+    log_step("Done")
     print(str((reports_dir / "summary.md").relative_to(ROOT)))
     return 0
 

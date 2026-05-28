@@ -19,16 +19,36 @@ This project implements the one-org discovery workflow for Salesforce generative
 - `scripts/discover_one_org.py`: end-to-end runner
 - `artifacts/`: generated outputs, reports, and raw API responses
 
+## Quick start
+
+Fastest copy-paste option when you already know the org alias:
+
+```bash
+python3 scripts/discover_one_org.py your-org-alias
+```
+
+If your Salesforce CLI default org is already set, this is enough:
+
+```bash
+python3 scripts/discover_one_org.py
+```
+
 ## Run it
 
 ```bash
-python3 scripts/discover_one_org.py --target-org agentforce
+python3 scripts/discover_one_org.py agentforce
 ```
 
 Optional Data Cloud dataspace:
 
 ```bash
-python3 scripts/discover_one_org.py --target-org agentforce --dataspace default
+python3 scripts/discover_one_org.py agentforce --dataspace default
+```
+
+The old flag form still works:
+
+```bash
+python3 scripts/discover_one_org.py --target-org agentforce
 ```
 
 The script prints the path to the generated markdown summary. Raw command and API outputs are written under `artifacts/<timestamp>/`.
