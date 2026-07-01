@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salesforce AI Audit &amp; Governance — Introduction and Purpose</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      margin: 0;
+      background: #f1f5f9;
+    }
+    .sheet {
+      max-width: 880px;
+      margin: 32px auto;
+      background: #ffffff;
+      padding: 56px 64px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+      border-radius: 6px;
+    }
+    .cover-banner {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      aspect-ratio: 16 / 7;
+      background: #0b1733;
+    }
+    .cover-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-banner .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(8, 16, 38, 0.86) 0%, rgba(8, 16, 38, 0.55) 42%, rgba(8, 16, 38, 0.08) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 7%;
+    }
+    .cover-banner .overlay .eyebrow { color: #93c5fd; margin: 0 0 12px; }
+    .cover-banner .overlay h1 { color: #ffffff; margin: 0 0 10px; max-width: 16em; }
+    .cover-banner .overlay .subtitle { color: #cbd5e1; margin: 0; max-width: 30em; }
+    header.cover {
+      border-bottom: 4px solid var(--accent);
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 14px;
+    }
+    h1 {
+      font-size: 2.3rem;
+      line-height: 1.15;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin: 0 0 22px;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .meta span strong { color: var(--ink); }
+    h2 {
+      font-size: 1.45rem;
+      margin: 40px 0 12px;
+      padding-top: 8px;
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1.08rem;
+      margin: 24px 0 8px;
+      color: var(--ink);
+    }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 7px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #0b1324;
+    }
+    .lead {
+      font-size: 1.06rem;
+      color: #1e293b;
+    }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 22px 0;
+    }
+    .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+    .callout p:last-child { margin-bottom: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0 24px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: #f8fafc;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    tbody tr:nth-child(even) { background: #fbfdff; }
+    .pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .pill.green { color: var(--green); background: var(--green-soft); border-color: #a7f3d0; }
+    .pill.amber { color: var(--amber); background: var(--amber-soft); border-color: #fde68a; }
+    .pill.red { color: var(--red); background: var(--red-soft); border-color: #fecaca; }
+    .figure {
+      margin: 26px 0 30px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 18px 10px;
+      background: #fbfdff;
+    }
+    .figure svg { width: 100%; height: auto; display: block; }
+    .figure figcaption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0 24px;
+    }
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: #ffffff;
+    }
+    .mini h4 { margin: 0 0 6px; font-size: 0.98rem; }
+    .mini p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    footer.docfoot {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .sheet { padding: 32px 22px; }
+      .grid2 { grid-template-columns: 1fr; }
+      h1 { font-size: 1.8rem; }
+    }
+    @media print {
+      body { background: #ffffff; }
+      .sheet { box-shadow: none; margin: 0; max-width: none; padding: 0 12mm; }
+      h2 { page-break-after: avoid; }
+      .figure, table, .callout { page-break-inside: avoid; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="cover-banner">
+      <img src="assets/whitepaper-cover.png" alt="Abstract illustration of an AI security shield connecting a network of cloud orgs and audit reports">
+      <div class="overlay">
+        <p class="eyebrow">Whitepaper &middot; Introduction &amp; Purpose</p>
+        <h1>Auditing Generative AI Posture Across Salesforce Orgs</h1>
+        <p class="subtitle">A programmatic approach to measuring Agentforce adoption, observability, and the guardrails that protect intellectual property.</p>
+      </div>
+    </div>
+    <header class="cover">
+      <div class="meta">
+        <span><strong>Project:</strong> Salesforce AI Inventory</span>
+        <span><strong>Component:</strong> One-Org Discovery Engine</span>
+        <span><strong>Audience:</strong> Security, Platform &amp; AI Governance</span>
+        <span><strong>Status:</strong> Working prototype, single-org validated</span>
+      </div>
+    </header>
+
+    <h2>1. Introduction</h2>
+    <p class="lead">
+      Generative AI has moved from experiment to operating capability inside Salesforce. With Agentforce, Prompt Builder,
+      and the underlying Einstein generative platform, business teams can now stand up autonomous and assisted agents that
+      read company data, reason over it, and take action. That power arrives with a governance gap: the people accountable
+      for security, compliance, and intellectual-property (IP) protection rarely have a fast, repeatable way to see
+      <em>what</em> AI is configured in an org, <em>which</em> models it can reach, and <em>whether</em> the safety and
+      observability controls are actually switched on and producing evidence.
+    </p>
+    <p>
+      This project closes that gap. We built a programmatic discovery engine that interrogates a Salesforce org through its
+      own APIs and command-line tooling, collects the signals that matter for AI trust and IP safety, and renders a clear,
+      executive-ready report. The work to date is validated against a single org and is deliberately structured so it can be
+      automated across an entire estate of orgs with minimal additional effort.
+    </p>
+    <p>
+      The result is not another dashboard that requires a human to click through Setup screens. It is an auditable,
+      script-driven assessment that produces the same artifacts every time it runs: raw API responses for evidence, a
+      machine-readable summary, and a human-readable report in both Markdown and HTML.
+    </p>
+
+    <h2>2. The Problem We Are Solving</h2>
+    <p>
+      As AI features proliferate across many orgs, three risks compound quickly:
+    </p>
+    <ul>
+      <li><strong>Invisible configuration drift.</strong> Models, providers, and safety toggles can be changed
+        org-by-org. Without a programmatic inventory, no one can confidently state which generative providers an org is
+        permitted to call or which model is selected for Agentforce and Prompt Builder.</li>
+      <li><strong>Unverified guardrails.</strong> A safety feature that is <em>available</em> is not the same as a safety
+        feature that is <em>configured</em>, and neither guarantees it is <em>in use</em> and generating evidence. The gap
+        between "we turned it on" and "we can prove it is working" is exactly where IP leakage and unsafe agent behavior
+        hide.</li>
+      <li><strong>No audit trail at the fingertips.</strong> When an agent produces a questionable response, investigators
+        need the request, the response, any feedback, and the toxicity or safety scoring — quickly, and from a queryable
+        source rather than a screenshot.</li>
+    </ul>
+    <div class="callout">
+      <p><strong>Core thesis.</strong> AI guardrails for Agentforce are only as trustworthy as our ability to
+      <em>independently verify</em> them. This project makes verification cheap, repeatable, and evidence-backed.</p>
+    </div>
+
+    <h2>3. Purpose and Objectives</h2>
+    <p>The discovery engine was built to answer a specific set of governance questions for any given org:</p>
+    <ol>
+      <li><strong>Is the AI platform even on?</strong> Determine whether the Einstein/Agentforce generative platform is
+        enabled before spending any effort collecting downstream signals.</li>
+      <li><strong>What can it reach?</strong> Inventory the generative model providers the org is permitted to use and the
+        prompt, agent, and testing assets that have been built.</li>
+      <li><strong>Are the guardrails real?</strong> For observability, Testing Center, and the AI audit trail, distinguish
+        between <em>configured</em> and <em>in use</em>, backed by runtime evidence.</li>
+      <li><strong>Can we prove behavior?</strong> Export the most recent AI audit trail entries and safety-scoring evidence
+        so investigators have data, not anecdotes.</li>
+      <li><strong>How healthy is the posture, at a glance?</strong> Roll the findings into a single red / amber / green
+        usage assessment that a non-specialist can act on.</li>
+    </ol>
+
+    <h2>4. What We Built — Architecture</h2>
+    <p>
+      The engine (<code>scripts/discover_one_org.py</code>) orchestrates the Salesforce CLI and four API surfaces, applies
+      an early "is Agentforce on?" gate, derives a set of trust signals, and writes both machine- and human-readable
+      reports. The diagram below shows the end-to-end flow.
+    </p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 900 470" role="img" aria-label="Data flow diagram of the Salesforce AI discovery engine">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"></path>
+          </marker>
+          <style>
+            .box { rx: 10; }
+            .lbl { font: 600 13px "Segoe UI", sans-serif; fill: #0f172a; }
+            .sub { font: 11px "Segoe UI", sans-serif; fill: #475569; }
+            .hd  { font: 700 12px "Segoe UI", sans-serif; fill: #1d4ed8; letter-spacing: .04em; }
+            .flow { stroke: #475569; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+            .gate { font: 700 12px "Segoe UI", sans-serif; fill: #92400e; }
+          </style>
+        </defs>
+
+        <!-- Stage 1: Salesforce Org -->
+        <text x="20" y="26" class="hd">SALESFORCE ORG</text>
+        <rect x="20" y="36" width="190" height="210" rx="12" fill="#eff6ff" stroke="#93c5fd"></rect>
+        <rect x="36" y="52" width="158" height="40" rx="8" fill="#ffffff" stroke="#bfdbfe"></rect>
+        <text x="46" y="70" class="lbl">Metadata API</text>
+        <text x="46" y="85" class="sub">prompts, agents, settings</text>
+        <rect x="36" y="100" width="158" height="40" rx="8" fill="#ffffff" stroke="#bfdbfe"></rect>
+        <text x="46" y="118" class="lbl">Tooling API</text>
+        <text x="46" y="133" class="sub">SetupAuditTrail</text>
+        <rect x="36" y="148" width="158" height="40" rx="8" fill="#ffffff" stroke="#bfdbfe"></rect>
+        <text x="46" y="166" class="lbl">Data Cloud DMOs</text>
+        <text x="46" y="181" class="sub">GenAI* request/response</text>
+        <rect x="36" y="196" width="158" height="40" rx="8" fill="#ffffff" stroke="#bfdbfe"></rect>
+        <text x="46" y="214" class="lbl">Connect / Testing</text>
+        <text x="46" y="229" class="sub">AI evaluations</text>
+
+        <!-- Stage 2: Engine + gate -->
+        <text x="270" y="26" class="hd">DISCOVERY ENGINE</text>
+        <rect x="270" y="36" width="200" height="100" rx="12" fill="#f8fafc" stroke="#cbd5e1"></rect>
+        <text x="282" y="62" class="lbl">discover_one_org.py</text>
+        <text x="282" y="80" class="sub">+ Salesforce CLI (sf)</text>
+        <text x="282" y="98" class="sub">connect &middot; retrieve</text>
+        <text x="282" y="114" class="sub">parse &middot; query</text>
+
+        <!-- Gate diamond -->
+        <polygon points="370,150 450,196 370,242 290,196" fill="#fffbeb" stroke="#fcd34d"></polygon>
+        <text x="370" y="190" class="gate" text-anchor="middle">Agentforce</text>
+        <text x="370" y="206" class="gate" text-anchor="middle">on?</text>
+
+        <!-- off branch -->
+        <rect x="250" y="270" width="240" height="58" rx="10" fill="#fef2f2" stroke="#fca5a5"></rect>
+        <text x="370" y="294" class="lbl" text-anchor="middle">OFF &rarr; stop collection</text>
+        <text x="370" y="312" class="sub" text-anchor="middle">emit minimal "Agentforce Off" report</text>
+
+        <!-- Stage 3: Signals -->
+        <text x="540" y="26" class="hd">TRUST SIGNALS</text>
+        <rect x="540" y="36" width="170" height="40" rx="8" fill="#ecfdf5" stroke="#86efac"></rect>
+        <text x="552" y="60" class="lbl">Observability</text>
+        <rect x="540" y="84" width="170" height="40" rx="8" fill="#ecfdf5" stroke="#86efac"></rect>
+        <text x="552" y="108" class="lbl">Testing Center</text>
+        <rect x="540" y="132" width="170" height="40" rx="8" fill="#ecfdf5" stroke="#86efac"></rect>
+        <text x="552" y="156" class="lbl">AI Audit Trail</text>
+        <rect x="540" y="180" width="170" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd"></rect>
+        <text x="552" y="204" class="lbl">Model Availability</text>
+        <rect x="540" y="228" width="170" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd"></rect>
+        <text x="552" y="252" class="lbl">Safety &amp; Trust</text>
+
+        <!-- Stage 4: Reports -->
+        <text x="740" y="26" class="hd">REPORTS</text>
+        <rect x="740" y="36" width="140" height="74" rx="10" fill="#ffffff" stroke="#cbd5e1"></rect>
+        <text x="752" y="60" class="lbl">summary.json</text>
+        <text x="752" y="78" class="sub">evidence + raw</text>
+        <text x="752" y="95" class="sub">artifacts/</text>
+        <rect x="740" y="120" width="140" height="74" rx="10" fill="#eff6ff" stroke="#93c5fd"></rect>
+        <text x="752" y="144" class="lbl">HTML + MD</text>
+        <text x="752" y="162" class="sub">exec rating</text>
+        <text x="752" y="179" class="sub">R / A / G</text>
+
+        <!-- flows -->
+        <path class="flow" d="M 210 140 L 268 110"></path>
+        <path class="flow" d="M 470 90 L 538 90"></path>
+        <path class="flow" d="M 450 196 L 538 200"></path>
+        <path class="flow" d="M 370 242 L 370 268"></path>
+        <path class="flow" d="M 710 150 L 738 155"></path>
+        <path class="flow" d="M 710 110 L 738 140"></path>
+        <path class="flow" d="M 490 300 L 770 300 L 808 196 L 810 196" stroke-dasharray="5 4"></path>
+      </svg>
+      <figcaption>Figure 1. End-to-end data flow: the org's APIs feed the discovery engine, an early gate halts work when Agentforce is off, and verified signals roll up into reports. The dashed path shows the minimal report emitted in the off case.</figcaption>
+    </figure>
+
+    <h3>The Agentforce gate</h3>
+    <p>
+      The single most important design decision is the early gate. The engine first confirms the platform master switch,
+      <code>EinsteinGpt.enableEinsteinGptPlatform</code>. If Agentforce is <strong>off</strong>, the signals we look for
+      cannot exist, so the engine stops immediately and emits a minimal report with a red <em>Agentforce Off</em> tile —
+      no wasted API calls, no misleading "everything is red" assessment. If it is <strong>on</strong>, the engine proceeds
+      with the full discovery. This keeps every run honest: the report reflects reality rather than an artifact of a
+      half-completed scan.
+    </p>
+
+    <div class="page-break"></div>
+    <h2>5. The Signals We Process — and Why They Matter</h2>
+    <p>
+      The heart of the audit is a small set of carefully chosen signals. For each one the engine reports two distinct
+      states — <strong>configured</strong> (the control is set up) and <strong>in use</strong> (there is runtime evidence
+      it is actually working). That distinction is what turns a checkbox into a guardrail you can trust.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Signal</th>
+          <th>Where it comes from</th>
+          <th>Why it matters for IP safety &amp; agent guardrails</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Observability</strong></td>
+          <td><code>EinsteinAI</code> trust/health settings; AI audit evidence; Data Cloud token exchange</td>
+          <td>Without observability you cannot see what your agents are doing. It is the precondition for every other
+            guardrail — you cannot govern what you cannot measure.</td>
+        </tr>
+        <tr>
+          <td><strong>Testing Center</strong></td>
+          <td><code>AiEvaluationDefinition</code> metadata; discovered tests; Testing API probe</td>
+          <td>Evaluations catch prompt regressions, unsafe outputs, and IP-leaking responses <em>before</em> they reach
+            production. Tests that exist but never run are a false sense of security.</td>
+        </tr>
+        <tr>
+          <td><strong>AI Audit Trail</strong></td>
+          <td><code>enableAIFeedbackWithDC</code>; queryable <code>GenAIGatewayRequest__dlm</code> records</td>
+          <td>The forensic backbone. When something goes wrong, the trail of prompts, responses, and feedback is how you
+            investigate IP exposure or harmful behavior and demonstrate accountability.</td>
+        </tr>
+        <tr>
+          <td><strong>Model Availability</strong></td>
+          <td><code>EinsteinGpt.disableAIProv*</code> (AWS Bedrock, Azure OpenAI, OpenAI, Vertex Gemini)</td>
+          <td>Defines the blast radius of where company data can flow. Knowing exactly which external providers are
+            reachable is fundamental to data-residency and IP-protection decisions.</td>
+        </tr>
+        <tr>
+          <td><strong>Safety &amp; Trust controls</strong></td>
+          <td><code>enableAITrustInputToxicityDetection</code>, <code>enableAITrustPromptInjectionDetection</code>,
+            <code>enableTrustPIIMasking</code>, <code>enableEnhancedPromptSecurity</code></td>
+          <td>Prompt-injection defense, toxicity detection, and PII masking are the direct controls that stop an agent from
+            leaking sensitive IP or being manipulated into unsafe action.</td>
+        </tr>
+        <tr>
+          <td><strong>Setup audit trail</strong></td>
+          <td><code>SetupAuditTrail</code> via Tooling API</td>
+          <td>Tracks <em>who changed what</em> in configuration — the change-management record behind every guardrail
+            toggle.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Runtime safety evidence from Data Cloud</h3>
+    <p>
+      Beyond the on/off settings, the engine attempts targeted Data Cloud SQL queries against the generative AI data
+      model objects to gather <em>behavioral</em> evidence:
+    </p>
+    <ul>
+      <li><strong>Request / response / feedback</strong> — joins prompts, model responses, and human feedback to show the
+        full interaction lifecycle.</li>
+      <li><strong>Toxicity summary</strong> — surfaces responses flagged by content-quality scoring.</li>
+      <li><strong>Violence scoring</strong> — isolates responses with high category scores for review.</li>
+      <li><strong>Request tags</strong> — aggregates how generative requests are being categorized in practice.</li>
+    </ul>
+    <div class="callout warn">
+      <p><strong>Honest about limits.</strong> Data Cloud evidence depends on Data Cloud provisioning and the
+      <code>cdp_query_api</code> scope being granted for the authenticated session. When that is unavailable the engine
+      reports the gap rather than failing silently — the absence of evidence is itself a governance finding.</p>
+    </div>
+
+    <h2>6. From Signals to an Executive Assessment</h2>
+    <p>
+      Raw signals are useful to specialists but overwhelming to decision-makers. The engine therefore rolls the three core
+      trust signals — observability, Testing Center, and AI audit trail — into a single usage rating based on how many are
+      actually in use:
+    </p>
+    <div class="grid2">
+      <div class="mini">
+        <h4><span class="pill green">Strong</span> 3 of 3 in use</h4>
+        <p>All monitored guardrails are configured and producing evidence.</p>
+      </div>
+      <div class="mini">
+        <h4><span class="pill amber">Partial</span> 1–2 of 3 in use</h4>
+        <p>Some controls are live; gaps remain that should be closed.</p>
+      </div>
+      <div class="mini">
+        <h4><span class="pill red">Low</span> 0 of 3 in use</h4>
+        <p>No runtime evidence of guardrails — the highest-risk posture.</p>
+      </div>
+      <div class="mini">
+        <h4><span class="pill red">Off</span> Agentforce disabled</h4>
+        <p>Platform is off; a minimal report is emitted and no further data is collected.</p>
+      </div>
+    </div>
+    <p>
+      Every run also emits the supporting detail in collapsible sections, plus the last 50 AI audit trail entries when
+      available, so an analyst can move from the headline rating straight to the underlying evidence.
+    </p>
+
+    <h2>7. Why This Approach</h2>
+    <div class="grid2">
+      <div class="mini">
+        <h4>Programmatic, not manual</h4>
+        <p>Every signal is pulled through APIs and the CLI, so results are consistent and free of click-through error.</p>
+      </div>
+      <div class="mini">
+        <h4>Evidence-first</h4>
+        <p>Raw API responses are preserved under <code>artifacts/</code> alongside the summary, so findings are auditable.</p>
+      </div>
+      <div class="mini">
+        <h4>Configured vs. in use</h4>
+        <p>We never confuse a toggle with a working control — the distinction is built into every signal.</p>
+      </div>
+      <div class="mini">
+        <h4>Built to scale</h4>
+        <p>The single-org flow takes an org alias, making fleet-wide automation across the estate the natural next step.</p>
+      </div>
+    </div>
+
+    <h2>8. Roadmap</h2>
+    <ul>
+      <li><strong>Multi-org automation.</strong> Iterate the validated one-org flow across every authenticated alias and
+        aggregate the ratings into an estate-wide posture view.</li>
+      <li><strong>Trend over time.</strong> Persist run history to show whether guardrail adoption is improving or
+        regressing per org.</li>
+      <li><strong>Threshold alerting.</strong> Flag orgs that drop below a target rating, or where a previously in-use
+        guardrail goes dark.</li>
+      <li><strong>Provider-policy checks.</strong> Compare reachable model providers against an approved-provider policy to
+        catch data-residency drift automatically.</li>
+    </ul>
+
+    <h2>9. Conclusion</h2>
+    <p>
+      Agentforce gives the business genuine leverage, but leverage without verification is a liability. This project
+      delivers the missing verification layer: a programmatic, evidence-backed audit that tells governance teams whether
+      AI is on, what it can reach, and whether the guardrails protecting company IP are not just switched on but actually
+      working. By collapsing a complex, multi-API investigation into a single repeatable command and a clear red / amber /
+      green report, it turns AI governance from a periodic manual scramble into a routine, scalable control — exactly the
+      foundation needed before extending this discipline across every org in the estate.
+    </p>
+
+    <footer class="docfoot">
+      Salesforce AI Inventory &middot; Introduction &amp; Purpose Whitepaper &middot; Generated from the project's
+      discovery engine, README, and signal definitions. Source: <code>scripts/discover_one_org.py</code>,
+      <code>queries/</code>, and <code>manifests/</code>.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Salesforce AI Audit - Signal &amp; Source Analysis</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 40px auto; max-width: 1240px; line-height: 1.55; color: #1f2937; padding: 0 20px; background: #f1f5f9; }
+    .page { background: #ffffff; border-radius: 18px; padding: 36px 40px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+    h1 { color: #0f172a; margin-bottom: 4px; }
+    h2 { color: #111827; margin-top: 36px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; }
+    .subtitle { color: #64748b; font-style: italic; margin-top: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 5px; font-size: 0.88em; }
+    table { border-collapse: collapse; width: 100%; margin: 18px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 9px 11px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
+    tbody tr:nth-child(even) { background: #fbfcfe; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .pill-same { background: #ecfdf5; color: #166534; border: 1px solid #86efac; }
+    .pill-upgrade { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+    .diagram { margin: 18px 0 8px; text-align: center; }
+    .diagram svg { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 12px; }
+    .note { background: #f8fafc; border-left: 4px solid #93c5fd; padding: 10px 16px; border-radius: 0 8px 8px 0; color: #334155; }
+    ul { padding-left: 22px; }
+    .mech td:first-child { white-space: nowrap; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Salesforce AI Audit - Signal &amp; Source Analysis</h1>
+    <p class="subtitle">A review of every signal the discovery tooling collects, the mechanism it comes from today, the ideal source, and the gap.</p>
+
+    <p class="note">This page mirrors <code>Signal Source Analysis.md</code>. To put it in Google Docs, either import the <code>.md</code> (File &gt; Import) or select-all on this page and paste into a Doc - the table and diagram carry over.</p>
+
+    <h2>1. Purpose</h2>
+    <p>The discovery tooling (<code>scripts/discover_one_org.py</code>) answers four questions about an org's Agentforce / Einstein footprint:</p>
+    <ul>
+      <li><strong>Is it on, and what can it use?</strong> - platform toggle and available model providers.</li>
+      <li><strong>What has been built?</strong> - prompt templates, agents, planners, and evaluations.</li>
+      <li><strong>Is it being used safely?</strong> - observability, trust-layer scoring, feedback, and the audit trail.</li>
+      <li><strong>Who is provisioned, and at what cost?</strong> - license seats, consumption capacity, and per-feature user counts.</li>
+    </ul>
+    <p>Those answers are assembled from <strong>six different access mechanisms</strong>, because no single Salesforce API exposes all of them.</p>
+
+    <h2>2. The six collection mechanisms</h2>
+    <table class="mech">
+      <thead><tr><th>Mechanism</th><th>How we call it</th><th>Best at</th></tr></thead>
+      <tbody>
+        <tr><td>Salesforce CLI</td><td><code>sf org display</code>, <code>sf project retrieve</code></td><td>Bootstrapping the connection and pulling metadata bundles</td></tr>
+        <tr><td>Metadata API</td><td>File-based retrieve of typed components</td><td>Authoritative configuration and asset definitions</td></tr>
+        <tr><td>Tooling API</td><td>REST <code>/tooling/query</code> (SOQL)</td><td>Setup/dev objects like <code>SetupAuditTrail</code>, queryable metadata</td></tr>
+        <tr><td>REST Query API</td><td><code>/services/data/vXX/query</code> (SOQL)</td><td>Live records: licenses, permission sets, mirrored DLMs</td></tr>
+        <tr><td>Data Cloud Query API</td><td><code>/ssot/query-sql</code> after CDP token exchange</td><td>The Gen AI audit lake - gateway, trust, feedback</td></tr>
+        <tr><td>Testing / Connect API</td><td><code>/einstein/ai-evaluations</code> start/poll/results</td><td>Running and reading agent test evaluations</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Signal-to-Source grid</h2>
+    <p>Legend: <span class="pill pill-same">Same</span> the source we use is already ideal &nbsp; <span class="pill pill-upgrade">Upgrade</span> works today, but a better-fit source exists.</p>
+    <table>
+      <thead><tr><th>#</th><th>Signal</th><th>Current source</th><th>Ideal source</th><th>Gap</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Agentforce platform on/off (early gate)</td><td>Metadata API - <code>EinsteinGpt.enableEinsteinGptPlatform</code></td><td>Metadata API</td><td><span class="pill pill-same">Same</span></td><td>Drives the On/Off tile and short-circuits the run when off.</td></tr>
+        <tr><td>2</td><td>Default model availability (Bedrock, Azure OpenAI, OpenAI, Vertex Gemini)</td><td>Metadata API - <code>EinsteinGpt.disableAIProv*</code></td><td>Metadata API</td><td><span class="pill pill-same">Same</span></td><td>Stored as inverse booleans; flipped to enabled/disabled.</td></tr>
+        <tr><td>3</td><td>AI settings (EinsteinGpt / EinsteinAI)</td><td>Metadata API - settings retrieve</td><td>Metadata API</td><td><span class="pill pill-same">Same</span></td><td>Authoritative config; feeds the observability "configured" signal.</td></tr>
+        <tr><td>4</td><td>Metadata type retrievability (prompts, agents, planners, evals, external models)</td><td>Metadata API - manifest retrieve</td><td>Metadata API (<code>describeMetadata</code>)</td><td><span class="pill pill-same">Same</span></td><td>Presence/typing check; a describe would avoid downloading files.</td></tr>
+        <tr><td>5</td><td>AI asset inventory (prompt templates, bots, planners)</td><td>Metadata API - file retrieve + XML parse</td><td>Tooling API - <code>GenAiPromptTemplate</code> &amp; related</td><td><span class="pill pill-upgrade">Upgrade</span></td><td>Querying is faster and returns activation state / fields XML omits.</td></tr>
+        <tr><td>6</td><td>Agent test definitions (Testing Center exists)</td><td>Metadata API - <code>AiEvaluationDefinition</code> count</td><td>Metadata API</td><td><span class="pill pill-same">Same</span></td><td>Confirms tests are defined.</td></tr>
+        <tr><td>7</td><td>Testing Center usage (are tests run?)</td><td>Testing API - one live run probe</td><td>Testing Center API - run <strong>history</strong></td><td><span class="pill pill-upgrade">Upgrade</span></td><td>We trigger one run to prove the API answers; history is the real usage signal.</td></tr>
+        <tr><td>8</td><td>Observability configured</td><td>Metadata API - <code>EinsteinAI</code> flags</td><td>Metadata API</td><td><span class="pill pill-same">Same</span></td><td>e.g. <code>enableAIFeedbackWithDC</code>, <code>enableAgentHealthMonitoring*</code>.</td></tr>
+        <tr><td>9</td><td>Observability in use (live gateway activity)</td><td>Data Cloud Query API + CDP token exchange</td><td>Data Cloud Query API</td><td><span class="pill pill-same">Same</span></td><td>Right source; blocked without <code>cdp_query_api</code> scope / Data Cloud.</td></tr>
+        <tr><td>10</td><td>AI audit trail - last 50 prompt/response entries</td><td>REST SOQL on <code>GenAIGatewayRequest__dlm</code> (3 fallbacks)</td><td>Data Cloud Query API - SQL on gateway DLMs</td><td><span class="pill pill-upgrade">Upgrade</span></td><td>The <code>*_dlm</code> objects live in Data Cloud; native SQL is durable.</td></tr>
+        <tr><td>11</td><td>Toxicity / content-quality scores</td><td>Data Cloud Query API - <code>GenAIContentQuality__dlm</code></td><td>Data Cloud Query API</td><td><span class="pill pill-same">Same</span></td><td>Trust-layer output; needs toxicity scoring enabled.</td></tr>
+        <tr><td>12</td><td>Content category / violence scores</td><td>Data Cloud Query API - <code>GenAIContentCategory__dlm</code></td><td>Data Cloud Query API</td><td><span class="pill pill-same">Same</span></td><td>Same dependency as toxicity.</td></tr>
+        <tr><td>13</td><td>User feedback (thumbs up/down)</td><td>Data Cloud Query API - <code>GenAIFeedback__dlm</code></td><td>Data Cloud Query API</td><td><span class="pill pill-same">Same</span></td><td>Requires feedback capture enabled in the experience.</td></tr>
+        <tr><td>14</td><td>Setup audit trail (who changed which AI setting)</td><td>Tooling API - <code>SetupAuditTrail</code></td><td>Tooling API</td><td><span class="pill pill-same">Same</span></td><td>Authoritative; approx 6 months retention - export regularly.</td></tr>
+        <tr><td>15</td><td>License inventory - seats total/used/idle</td><td>REST SOQL - <code>PermissionSetLicense</code></td><td>REST Query API</td><td><span class="pill pill-same">Same</span></td><td><code>UsedLicenses</code> is the deduped provisioned-seat count.</td></tr>
+        <tr><td>16</td><td>Consumption entitlements (capacity caps)</td><td>REST SOQL - <code>TenantUsageEntitlement</code></td><td>REST Query API (+ Digital Wallet for trend)</td><td><span class="pill pill-same">Same</span></td><td><code>AmountUsed</code> not metered for every entitlement.</td></tr>
+        <tr><td>17</td><td>Provisioning cross-check (active users per feature)</td><td>REST SOQL - <code>LicenseId</code> then <code>PermissionSetGroupComponent</code> then <code>COUNT_DISTINCT</code> on <code>PermissionSetAssignment</code></td><td>REST Query API</td><td><span class="pill pill-same">Same</span></td><td>Name-proof: enumerates enabling sets by license, expands groups, dedupes active users.</td></tr>
+        <tr><td>18</td><td>Org / connection context (instance, API version)</td><td>Salesforce CLI - <code>sf org display</code></td><td>CLI / OAuth</td><td><span class="pill pill-same">Same</span></td><td>Versions every later API call to the org's own API version.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Diagram</h2>
+    <p>The seven signal groups, each with its current and ideal source. Solid arrow = already ideal; amber dashed = upgrade opportunity.</p>
+    <div class="diagram">
+      <svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+          </marker>
+          <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,3 L0,6 Z" fill="#d97706"/>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="1180" height="720" fill="#ffffff"/>
+        <text x="40" y="38" font-size="24" font-weight="700" fill="#0f172a">Signals, Current Source, Ideal Source</text>
+        <text x="40" y="62" font-size="13" fill="#64748b">Solid arrow = current source already ideal. Amber dashed = upgrade opportunity.</text>
+        <text x="195" y="96" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">SIGNAL GROUP</text>
+        <text x="580" y="96" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">CURRENT SOURCE</text>
+        <text x="990" y="96" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">IDEAL SOURCE</text>
+
+        <rect x="40" y="112" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="137" font-size="14" font-weight="600" fill="#1e293b">Platform &amp; model config</text>
+        <text x="56" y="156" font-size="12" fill="#475569">Agentforce on/off, model providers</text>
+        <line x1="350" y1="140" x2="423" y2="140" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="112" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="145" font-size="14" font-weight="600" fill="#1e3a8a">Metadata API (settings)</text>
+        <line x1="735" y1="140" x2="833" y2="140" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="835" y="112" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="851" y="138" font-size="14" font-weight="600" fill="#166534">Metadata API</text>
+        <text x="851" y="156" font-size="12" fill="#15803d">Authoritative - no change needed</text>
+
+        <rect x="40" y="190" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="215" font-size="14" font-weight="600" fill="#1e293b">AI asset inventory</text>
+        <text x="56" y="234" font-size="12" fill="#475569">Prompts, agents, planners, evaluations</text>
+        <line x1="350" y1="218" x2="423" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="190" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="215" font-size="14" font-weight="600" fill="#1e3a8a">Metadata API (file retrieve)</text>
+        <text x="441" y="234" font-size="12" fill="#475569">Counts &amp; presence from XML</text>
+        <line x1="735" y1="218" x2="833" y2="218" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+        <rect x="835" y="190" width="310" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+        <text x="851" y="215" font-size="14" font-weight="600" fill="#92400e">Tooling API (queryable)</text>
+        <text x="851" y="234" font-size="12" fill="#b45309">GenAiPromptTemplate, richer fields</text>
+
+        <rect x="40" y="268" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="293" font-size="14" font-weight="600" fill="#1e293b">Testing Center usage</text>
+        <text x="56" y="312" font-size="12" fill="#475569">Test definitions &amp; whether they run</text>
+        <line x1="350" y1="296" x2="423" y2="296" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="268" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="293" font-size="14" font-weight="600" fill="#1e3a8a">Metadata API + Testing probe</text>
+        <text x="441" y="312" font-size="12" fill="#475569">Existence + one live run attempt</text>
+        <line x1="735" y1="296" x2="833" y2="296" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+        <rect x="835" y="268" width="310" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+        <text x="851" y="293" font-size="14" font-weight="600" fill="#92400e">Testing Center API</text>
+        <text x="851" y="312" font-size="12" fill="#b45309">Historical run history &amp; scores</text>
+
+        <rect x="40" y="346" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="371" font-size="14" font-weight="600" fill="#1e293b">Observability &amp; trust signals</text>
+        <text x="56" y="390" font-size="12" fill="#475569">Toxicity, content categories, feedback</text>
+        <line x1="350" y1="374" x2="423" y2="374" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="346" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="371" font-size="14" font-weight="600" fill="#1e3a8a">Data Cloud Query API</text>
+        <text x="441" y="390" font-size="12" fill="#475569">GenAIContentQuality__dlm, etc.</text>
+        <line x1="735" y1="374" x2="833" y2="374" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="835" y="346" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="851" y="371" font-size="14" font-weight="600" fill="#166534">Data Cloud Query API</text>
+        <text x="851" y="390" font-size="12" fill="#15803d">Right source - needs cdp_query_api</text>
+
+        <rect x="40" y="424" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="449" font-size="14" font-weight="600" fill="#1e293b">AI audit trail (last 50)</text>
+        <text x="56" y="468" font-size="12" fill="#475569">Prompt/response gateway records</text>
+        <line x1="350" y1="452" x2="423" y2="452" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="424" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="449" font-size="14" font-weight="600" fill="#1e3a8a">REST SOQL on *_dlm</text>
+        <text x="441" y="468" font-size="12" fill="#475569">Works only if DLM is SOQL-exposed</text>
+        <line x1="735" y1="452" x2="833" y2="452" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+        <rect x="835" y="424" width="310" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+        <text x="851" y="449" font-size="14" font-weight="600" fill="#92400e">Data Cloud Query API</text>
+        <text x="851" y="468" font-size="12" fill="#b45309">Native home of the audit lake</text>
+
+        <rect x="40" y="502" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="527" font-size="14" font-weight="600" fill="#1e293b">Setup audit (config changes)</text>
+        <text x="56" y="546" font-size="12" fill="#475569">Who toggled which AI setting, when</text>
+        <line x1="350" y1="530" x2="423" y2="530" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="502" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="535" font-size="14" font-weight="600" fill="#1e3a8a">Tooling API (SetupAuditTrail)</text>
+        <line x1="735" y1="530" x2="833" y2="530" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="835" y="502" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="851" y="528" font-size="14" font-weight="600" fill="#166534">Tooling API</text>
+        <text x="851" y="546" font-size="12" fill="#15803d">Authoritative - approx 6mo retention</text>
+
+        <rect x="40" y="580" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="56" y="605" font-size="14" font-weight="600" fill="#1e293b">Licensing &amp; provisioning</text>
+        <text x="56" y="624" font-size="12" fill="#475569">Seats, capacity, users per feature</text>
+        <line x1="350" y1="608" x2="423" y2="608" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="425" y="580" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="441" y="605" font-size="14" font-weight="600" fill="#1e3a8a">REST SOQL</text>
+        <text x="441" y="624" font-size="12" fill="#475569">PSL, PSA, PSG, TenantUsageEntitlement</text>
+        <line x1="735" y1="608" x2="833" y2="608" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <rect x="835" y="580" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="851" y="605" font-size="14" font-weight="600" fill="#166534">REST SOQL</text>
+        <text x="851" y="624" font-size="12" fill="#15803d">Authoritative - name-proof joins</text>
+
+        <rect x="40" y="664" width="18" height="18" rx="4" fill="#ecfdf5" stroke="#86efac"/>
+        <text x="66" y="678" font-size="12" fill="#475569">Current source already ideal</text>
+        <rect x="290" y="664" width="18" height="18" rx="4" fill="#fffbeb" stroke="#fcd34d"/>
+        <text x="316" y="678" font-size="12" fill="#475569">Upgrade opportunity (amber dashed)</text>
+      </svg>
+    </div>
+
+    <h2>5. Takeaways</h2>
+    <ul>
+      <li><strong>Most signals are already sourced ideally.</strong> Configuration (Metadata API), setup audit (Tooling API), and licensing/provisioning (REST SOQL) all read from their authoritative system of record.</li>
+      <li><strong>Three upgrade opportunities</strong>, all about <em>depth</em> rather than correctness:
+        <ol>
+          <li><strong>AI asset inventory</strong> -&gt; move from file retrieve to <strong>Tooling API</strong> queries for activation state and richer fields.</li>
+          <li><strong>Testing Center usage</strong> -&gt; read <strong>historical run/score data</strong> instead of triggering a single probe run.</li>
+          <li><strong>AI audit trail</strong> -&gt; standardize on the <strong>Data Cloud Query API</strong> as the durable home of the gateway/trust lake, with REST SOQL on mirrored DLMs as fallback.</li>
+        </ol>
+      </li>
+      <li><strong>The Data Cloud signals are the highest-value and most fragile.</strong> Toxicity, content categories, feedback, and the audit trail all depend on Data Cloud provisioning and the <code>cdp_query_api</code> scope; when missing, those rows degrade to a reported status rather than failing the run.</li>
+      <li><strong>Retention matters.</strong> <code>SetupAuditTrail</code> keeps approx 6 months, so scheduled exports preserve AI-governance evidence beyond the org's retention window.</li>
+    </ul>
+  </div>
+</body>
+</html>

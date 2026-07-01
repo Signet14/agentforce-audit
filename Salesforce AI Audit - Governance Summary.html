@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Salesforce AI Audit - Governance Summary</title>
+  <style>
+    :root {
+      --ink: #0f172a; --muted: #475569; --line: #e2e8f0;
+      --indigo: #4f46e5; --indigo-soft: #eef2ff;
+      --green: #16a34a; --yellow: #d97706; --red: #dc2626; --blue: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink); background: #f1f5f9; margin: 0; line-height: 1.55;
+    }
+    .page {
+      background: #fff; max-width: 880px; margin: 28px auto; padding: 56px 60px;
+      box-shadow: 0 10px 40px rgba(15,23,42,.10); border-radius: 14px;
+      position: relative;
+    }
+    .eyebrow {
+      text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+      font-weight: 700; color: var(--indigo); margin: 0 0 8px;
+    }
+    h1 { font-size: 2.05rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.02em; }
+    h2 { font-size: 1.4rem; margin: 34px 0 10px; letter-spacing: -.01em; }
+    h3 { font-size: 1.02rem; margin: 22px 0 6px; }
+    p { margin: 10px 0; color: #1f2937; }
+    .lede { font-size: 1.12rem; color: var(--muted); }
+    .pagenum {
+      position: absolute; top: 22px; right: 28px; font-size: .72rem;
+      color: #94a3b8; font-weight: 600; letter-spacing: .08em;
+    }
+    .rule { height: 4px; width: 64px; background: var(--indigo); border-radius: 4px; margin: 14px 0 22px; }
+    figure { margin: 24px 0; }
+    figcaption { font-size: .82rem; color: #64748b; text-align: center; margin-top: 10px; }
+    svg { width: 100%; height: auto; display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 16px 0; }
+    .card {
+      border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff;
+    }
+    .card h3 { margin: 0 0 4px; }
+    .card p { margin: 0; font-size: .92rem; color: var(--muted); }
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; padding:2px 9px; border-radius:999px; }
+    .tag.g { background:#dcfce7; color:#166534; } .tag.y { background:#fef3c7; color:#92400e; }
+    .tag.r { background:#fee2e2; color:#991b1b; } .tag.b { background:#dbeafe; color:#1e40af; }
+    ul.clean { margin: 8px 0; padding-left: 20px; }
+    ul.clean li { margin: 6px 0; }
+    .callout {
+      border-left: 4px solid var(--indigo); background: var(--indigo-soft);
+      padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 20px 0;
+    }
+    .callout strong { color: var(--indigo); }
+    .qbar {
+      background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 18px 22px; margin: 18px 0;
+    }
+    .qbar b { color: #fff; }
+    .footer { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .78rem; color: #94a3b8; }
+    @media print {
+      body { background: #fff; }
+      .page { box-shadow: none; margin: 0; border-radius: 0; max-width: none; page-break-after: always; padding: 40px; }
+      .page:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1 : WHAT IT DOES ===================== -->
+<section class="page">
+  <div class="pagenum">1 / 3</div>
+  <p class="eyebrow">Salesforce AI Audit</p>
+  <h1>A read-only inspector for the AI in your Salesforce orgs</h1>
+  <div class="rule"></div>
+  <p class="lede">
+    Salesforce now sells a lot of AI - Agentforce, Einstein, Data Cloud, prompt builders.
+    The hard part is answering basic questions: <em>Is it even on? Who is using it?
+    What did we pay for versus what are we actually using? Are the safety nets switched on?</em>
+    This tool walks into an org, gathers the evidence automatically, and hands back a clean report.
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 1040 560" role="img" aria-label="Diagram of how the AI audit works">
+      <defs>
+        <marker id="arw" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto">
+          <path d="M0,0 L9,5 L0,10 z" fill="#64748b"/>
+        </marker>
+        <marker id="arwd" markerWidth="11" markerHeight="11" refX="8" refY="5" orient="auto">
+          <path d="M0,0 L9,5 L0,10 z" fill="#4f46e5"/>
+        </marker>
+      </defs>
+
+      <!-- Stage labels -->
+      <text x="135" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">INPUT</text>
+      <text x="400" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">AUDIT</text>
+      <text x="790" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#94a3b8" letter-spacing="2">OUTPUT</text>
+
+      <!-- Orgs (stacked) -->
+      <rect x="55" y="110" width="160" height="110" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="45" y="100" width="160" height="110" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="35" y="90"  width="160" height="110" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+      <text x="115" y="135" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Salesforce</text>
+      <text x="115" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Orgs</text>
+      <text x="115" y="182" text-anchor="middle" font-size="12.5" fill="#64748b">one org, or the</text>
+      <text x="115" y="198" text-anchor="middle" font-size="12.5" fill="#64748b">whole fleet</text>
+
+      <!-- arrow orgs -> audit -->
+      <line x1="205" y1="150" x2="300" y2="150" stroke="#64748b" stroke-width="2.5" marker-end="url(#arw)"/>
+      <text x="252" y="138" text-anchor="middle" font-size="11.5" fill="#64748b">reads via</text>
+      <text x="252" y="176" text-anchor="middle" font-size="11" fill="#64748b">Metadata . SOQL</text>
+      <text x="252" y="190" text-anchor="middle" font-size="11" fill="#64748b">Tooling . Data Cloud</text>
+
+      <!-- Audit engine -->
+      <rect x="310" y="95" width="185" height="135" rx="14" fill="#4f46e5"/>
+      <text x="402" y="135" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">AI Audit</text>
+      <text x="402" y="160" text-anchor="middle" font-size="12.5" fill="#dbeafe">read-only inspector</text>
+      <text x="402" y="188" text-anchor="middle" font-size="12.5" fill="#c7d2fe">Python + Salesforce APIs</text>
+      <text x="402" y="206" text-anchor="middle" font-size="12.5" fill="#c7d2fe">changes nothing</text>
+
+      <!-- arrow audit -> report -->
+      <line x1="495" y1="150" x2="585" y2="150" stroke="#64748b" stroke-width="2.5" marker-end="url(#arw)"/>
+
+      <!-- Report card -->
+      <rect x="590" y="70" width="415" height="250" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="590" y="70" width="415" height="40" rx="14" fill="#0f172a"/>
+      <rect x="590" y="96" width="415" height="14" fill="#0f172a"/>
+      <text x="610" y="96" font-size="14.5" font-weight="700" fill="#fff">Audit Report  (HTML + Markdown)</text>
+
+      <!-- report rows -->
+      <circle cx="612" cy="140" r="6" fill="#16a34a"/>
+      <text x="628" y="145" font-size="13.5" fill="#0f172a"><tspan font-weight="700">AI on / off gate</tspan> - is Agentforce even on?</text>
+
+      <circle cx="612" cy="178" r="6" fill="#2563eb"/>
+      <text x="628" y="183" font-size="13.5" fill="#0f172a"><tspan font-weight="700">Guardrail signals</tspan> - observability,</text>
+      <text x="628" y="200" font-size="13.5" fill="#475569">testing center, AI audit trail</text>
+
+      <circle cx="612" cy="232" r="6" fill="#d97706"/>
+      <text x="628" y="237" font-size="13.5" fill="#0f172a"><tspan font-weight="700">Licenses</tspan> - Agentforce / Einstein / Cloud</text>
+      <text x="628" y="254" font-size="13.5" fill="#475569">bought vs. actually used</text>
+
+      <circle cx="612" cy="286" r="6" fill="#7c3aed"/>
+      <text x="628" y="291" font-size="13.5" fill="#0f172a"><tspan font-weight="700">Usage &amp; Digital Wallet</tspan> - Data Cloud</text>
+      <text x="628" y="308" font-size="13.5" fill="#475569">&amp; Flex credit consumption</text>
+
+      <!-- arrow report -> governance -->
+      <line x1="797" y1="320" x2="797" y2="378" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arwd)"/>
+
+      <!-- Governance bar -->
+      <rect x="250" y="390" width="555" height="120" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="527" y="430" text-anchor="middle" font-size="18" font-weight="800" fill="#3730a3">Governance conversation</text>
+      <text x="527" y="460" text-anchor="middle" font-size="13.5" fill="#4338ca">What is on? . Who is using it? . What are we paying for?</text>
+      <text x="527" y="480" text-anchor="middle" font-size="13.5" fill="#4338ca">Are the guardrails on? . Where is the risk and waste?</text>
+    </svg>
+    <figcaption>How it works: read each org through Salesforce's own APIs, produce one report, feed the governance conversation.</figcaption>
+  </figure>
+
+  <h2>What it inspects, in plain terms</h2>
+  <p>
+    Think of it as a home inspector for an org's AI: it shows up, checks the wiring and the meters,
+    and writes a report card with green / yellow / red signals. It looks at six things, in order, and
+    stops early if AI is switched off.
+  </p>
+  <div class="grid2">
+    <div class="card"><h3>1. Is AI on?</h3><p>Checks the Agentforce/Einstein master switch first. If it is off, it stops and says so - no wasted effort.</p></div>
+    <div class="card"><h3>2. What's set up?</h3><p>Pulls AI settings, prompt templates, agents, and tests to see what has actually been built.</p></div>
+    <div class="card"><h3>3. Are the guardrails on?</h3><p>Observability, a testing center, and an audit trail - the three "are we being responsible" signals.</p></div>
+    <div class="card"><h3>4. Licenses</h3><p>Agentforce, Einstein, and Cloud seats: what you bought, who is assigned, and what is near its limit.</p></div>
+    <div class="card"><h3>5. Provisioning check</h3><p>Cross-checks "seats used" against the people actually set up via permission sets - do they match?</p></div>
+    <div class="card"><h3>6. Usage credits</h3><p>The pay-as-you-go Digital Wallet: Data Cloud and Flex credits, how much of each bucket is burned.</p></div>
+  </div>
+  <div class="footer">Salesforce AI Audit - Governance Summary - Page 1 of 3 - Read-only; no changes are made to any org.</div>
+</section>
+
+<!-- ===================== PAGE 2 : WHY IT MATTERS ===================== -->
+<section class="page">
+  <div class="pagenum">2 / 3</div>
+  <p class="eyebrow">Why it matters</p>
+  <h1>AI without visibility is risk you can't see</h1>
+  <div class="rule"></div>
+  <p class="lede">
+    Agentforce can read your data, take actions, and talk to customers on your behalf.
+    That power is only safe if you can see what it is doing and prove the guardrails are on.
+    The audit turns scattered, click-through settings into a single, defensible picture.
+  </p>
+
+  <h2>1. Protecting your IP and your customers</h2>
+  <p>
+    Generative AI agents touch sensitive data and produce content in your name. The audit confirms the
+    three controls that keep that safe are actually switched on - not just licensed:
+  </p>
+  <ul class="clean">
+    <li><span class="tag b">Observability</span> &nbsp;Can you see what the AI did? Without it, agent behavior is a black box.</li>
+    <li><span class="tag b">Testing center</span> &nbsp;Are responses evaluated before they reach customers, or are you hoping for the best?</li>
+    <li><span class="tag b">Audit trail</span> &nbsp;Is there a logbook of AI activity you can review after the fact and during an incident?</li>
+  </ul>
+  <div class="callout">
+    <strong>The gap it closes:</strong> a feature can be <em>purchased and enabled</em> yet have <em>no guardrails in use</em>.
+    The audit flags exactly that - configured but not protected - which is the most dangerous state to be in.
+  </div>
+
+  <h2>2. Controlling cost and waste</h2>
+  <p>
+    AI licensing is a mix of seats and consumption credits, and both leak money quietly. The audit makes the
+    waste and the risk visible side by side:
+  </p>
+  <div class="grid2">
+    <div class="card"><h3><span class="tag y">Near capacity</span></h3><p>Seats or credits above 80% used - you are about to hit a wall and may need to buy more.</p></div>
+    <div class="card"><h3><span class="tag r">At capacity</span></h3><p>100% consumed - features may already be failing or throttled for users.</p></div>
+    <div class="card"><h3><span class="tag g">Idle / unused</span></h3><p>Licenses bought but never assigned - money spent with no return, ready to reclaim.</p></div>
+    <div class="card"><h3><span class="tag b">Credit burn</span></h3><p>Data Cloud and Flex credits drawn down in near real time - the new, easiest-to-overspend line item.</p></div>
+  </div>
+
+  <h2>3. Removing the blind spots</h2>
+  <p>
+    Today these answers live behind dozens of Setup screens, span multiple products, and differ from org to org.
+    People guess, or they don't ask at all. The audit replaces guesswork with evidence pulled straight from
+    Salesforce's own APIs - the same source of truth, every time, for one org or the entire fleet.
+  </p>
+  <div class="footer">Salesforce AI Audit - Governance Summary - Page 2 of 3</div>
+</section>
+
+<!-- ===================== PAGE 3 : GOVERNANCE ===================== -->
+<section class="page">
+  <div class="pagenum">3 / 3</div>
+  <p class="eyebrow">Why it's key for governance</p>
+  <h1>A standing fact base for the governance conversation</h1>
+  <div class="rule"></div>
+  <p class="lede">
+    Good AI governance needs answers, not opinions. The audit gives every stakeholder - security, finance,
+    operations, and the business - the same evidence, so the conversation is about decisions instead of data-gathering.
+  </p>
+
+  <div class="qbar">
+    <p style="margin:0 0 6px;color:#cbd5e1;">It walks into a governance meeting already able to answer:</p>
+    <p style="margin:0;"><b>Is AI on, and where?</b> &nbsp;&middot;&nbsp; <b>Who is actually using it?</b> &nbsp;&middot;&nbsp;
+    <b>Are the guardrails on?</b> &nbsp;&middot;&nbsp; <b>What did we buy vs. use?</b> &nbsp;&middot;&nbsp;
+    <b>Where is the cost and the risk?</b></p>
+  </div>
+
+  <h2>How it plugs into a governance program</h2>
+  <div class="grid2">
+    <div class="card"><h3>Baseline</h3><p>Run it once to establish where every org stands today - the starting line for any AI policy.</p></div>
+    <div class="card"><h3>Cadence</h3><p>Re-run on a schedule. Each report is timestamped evidence of whether things improved or drifted.</p></div>
+    <div class="card"><h3>Fleet-wide</h3><p>The multi-org runner audits every org in one pass, so governance covers the whole estate, not one corner.</p></div>
+    <div class="card"><h3>Evidence trail</h3><p>HTML for executives, Markdown and JSON for systems - the same findings, ready for an audit file.</p></div>
+  </div>
+
+  <h2>Why it earns trust in the room</h2>
+  <ul class="clean">
+    <li><strong>Read-only and safe.</strong> It never changes an org, so anyone can run it without risk or change-control friction.</li>
+    <li><strong>Source of truth.</strong> Findings come from Salesforce's own APIs, not a spreadsheet someone maintained by hand.</li>
+    <li><strong>Honest about gaps.</strong> When data is behind a setup step it cannot reach, it says "not available" and how to enable it - no false confidence.</li>
+    <li><strong>Speaks to everyone.</strong> Green/yellow/red tiles for leadership; collapsible evidence for the engineers who need proof.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>The one-line case:</strong> you cannot govern what you cannot see. This audit makes the AI footprint of
+    your Salesforce estate visible, repeatable, and defensible - turning AI governance from a debate into a decision.
+  </div>
+
+  <h2>Suggested next steps</h2>
+  <ul class="clean">
+    <li>Run a baseline against your most AI-active orgs and review the executive ratings together.</li>
+    <li>Agree a target state for the three guardrails (observability, testing, audit trail).</li>
+    <li>Set a re-run cadence and assign an owner for the findings.</li>
+    <li>Expand fleet-wide once the single-org output is trusted.</li>
+  </ul>
+
+  <div class="footer">Salesforce AI Audit - Governance Summary - Page 3 of 3 - Generated for internal governance use.</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+SELECT Id, Action, Display, Section, CreatedBy.Name, CreatedDate
+FROM SetupAuditTrail
+ORDER BY CreatedDate DESC

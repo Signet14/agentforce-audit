@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#475569"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1180" height="720" fill="#f8fafc"/>
+  <text x="40" y="38" font-size="24" font-weight="700" fill="#0f172a">Salesforce AI Audit - Signals, Current Source, Ideal Source</text>
+  <text x="40" y="62" font-size="13" fill="#64748b">Solid arrow = current source is already the ideal source. Amber dashed arrow = an upgrade opportunity (current source differs from ideal).</text>
+
+  <text x="195" y="96" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">SIGNAL GROUP</text>
+  <text x="580" y="96" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">CURRENT SOURCE</text>
+  <text x="990" y="96" font-size="15" font-weight="700" fill="#334155" text-anchor="middle">IDEAL SOURCE</text>
+
+  <rect x="40" y="112" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="137" font-size="14" font-weight="600" fill="#1e293b">Platform &amp; model config</text>
+  <text x="56" y="156" font-size="12" fill="#475569">Agentforce on/off, model providers</text>
+  <line x1="350" y1="140" x2="423" y2="140" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="112" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="145" font-size="14" font-weight="600" fill="#1e3a8a">Metadata API (settings)</text>
+  <line x1="735" y1="140" x2="833" y2="140" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="835" y="112" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="851" y="138" font-size="14" font-weight="600" fill="#166534">Metadata API</text>
+  <text x="851" y="156" font-size="12" fill="#15803d">Authoritative - no change needed</text>
+
+  <rect x="40" y="190" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="215" font-size="14" font-weight="600" fill="#1e293b">AI asset inventory</text>
+  <text x="56" y="234" font-size="12" fill="#475569">Prompts, agents, planners, evaluations</text>
+  <line x1="350" y1="218" x2="423" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="190" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="215" font-size="14" font-weight="600" fill="#1e3a8a">Metadata API (file retrieve)</text>
+  <text x="441" y="234" font-size="12" fill="#475569">Counts &amp; presence from XML</text>
+  <line x1="735" y1="218" x2="833" y2="218" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+  <rect x="835" y="190" width="310" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="851" y="215" font-size="14" font-weight="600" fill="#92400e">Tooling API (queryable)</text>
+  <text x="851" y="234" font-size="12" fill="#b45309">GenAiPromptTemplate, richer fields</text>
+
+  <rect x="40" y="268" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="293" font-size="14" font-weight="600" fill="#1e293b">Testing Center usage</text>
+  <text x="56" y="312" font-size="12" fill="#475569">Test definitions &amp; whether they run</text>
+  <line x1="350" y1="296" x2="423" y2="296" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="268" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="293" font-size="14" font-weight="600" fill="#1e3a8a">Metadata API + Testing probe</text>
+  <text x="441" y="312" font-size="12" fill="#475569">Existence + one live run attempt</text>
+  <line x1="735" y1="296" x2="833" y2="296" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+  <rect x="835" y="268" width="310" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="851" y="293" font-size="14" font-weight="600" fill="#92400e">Testing Center API</text>
+  <text x="851" y="312" font-size="12" fill="#b45309">Historical run history &amp; scores</text>
+
+  <rect x="40" y="346" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="371" font-size="14" font-weight="600" fill="#1e293b">Observability &amp; trust signals</text>
+  <text x="56" y="390" font-size="12" fill="#475569">Toxicity, content categories, feedback</text>
+  <line x1="350" y1="374" x2="423" y2="374" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="346" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="371" font-size="14" font-weight="600" fill="#1e3a8a">Data Cloud Query API</text>
+  <text x="441" y="390" font-size="12" fill="#475569">GenAIContentQuality__dlm, etc.</text>
+  <line x1="735" y1="374" x2="833" y2="374" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="835" y="346" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="851" y="371" font-size="14" font-weight="600" fill="#166534">Data Cloud Query API</text>
+  <text x="851" y="390" font-size="12" fill="#15803d">Right source - needs cdp_query_api</text>
+
+  <rect x="40" y="424" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="449" font-size="14" font-weight="600" fill="#1e293b">AI audit trail (last 50)</text>
+  <text x="56" y="468" font-size="12" fill="#475569">Prompt/response gateway records</text>
+  <line x1="350" y1="452" x2="423" y2="452" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="424" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="449" font-size="14" font-weight="600" fill="#1e3a8a">REST SOQL on *_dlm</text>
+  <text x="441" y="468" font-size="12" fill="#475569">Works only if DLM is SOQL-exposed</text>
+  <line x1="735" y1="452" x2="833" y2="452" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+  <rect x="835" y="424" width="310" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="851" y="449" font-size="14" font-weight="600" fill="#92400e">Data Cloud Query API</text>
+  <text x="851" y="468" font-size="12" fill="#b45309">Native home of the audit lake</text>
+
+  <rect x="40" y="502" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="527" font-size="14" font-weight="600" fill="#1e293b">Setup audit (config changes)</text>
+  <text x="56" y="546" font-size="12" fill="#475569">Who toggled which AI setting, when</text>
+  <line x1="350" y1="530" x2="423" y2="530" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="502" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="535" font-size="14" font-weight="600" fill="#1e3a8a">Tooling API (SetupAuditTrail)</text>
+  <line x1="735" y1="530" x2="833" y2="530" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="835" y="502" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="851" y="528" font-size="14" font-weight="600" fill="#166534">Tooling API</text>
+  <text x="851" y="546" font-size="12" fill="#15803d">Authoritative - approx 6mo retention</text>
+
+  <rect x="40" y="580" width="310" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="56" y="605" font-size="14" font-weight="600" fill="#1e293b">Licensing &amp; provisioning</text>
+  <text x="56" y="624" font-size="12" fill="#475569">Seats, capacity, users per feature</text>
+  <line x1="350" y1="608" x2="423" y2="608" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="425" y="580" width="310" height="56" rx="10" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="441" y="605" font-size="14" font-weight="600" fill="#1e3a8a">REST SOQL</text>
+  <text x="441" y="624" font-size="12" fill="#475569">PSL, PSA, PSG, TenantUsageEntitlement</text>
+  <line x1="735" y1="608" x2="833" y2="608" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="835" y="580" width="310" height="56" rx="10" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="851" y="605" font-size="14" font-weight="600" fill="#166534">REST SOQL</text>
+  <text x="851" y="624" font-size="12" fill="#15803d">Authoritative - name-proof joins</text>
+
+  <rect x="40" y="664" width="18" height="18" rx="4" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="66" y="678" font-size="12" fill="#475569">Current source already ideal</text>
+  <rect x="290" y="664" width="18" height="18" rx="4" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="316" y="678" font-size="12" fill="#475569">Upgrade opportunity (amber dashed)</text>
+</svg>

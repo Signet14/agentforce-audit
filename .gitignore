@@ -7,3 +7,5 @@ tmp/
 __pycache__/
 *.pyc
 metadata-types.txt
+.venv-png/
+.venv/
